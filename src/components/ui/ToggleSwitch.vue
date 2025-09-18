@@ -10,7 +10,7 @@
       ref="btnRef"
       type="button"
       role="switch"
-      :aria-checked="isOn.toString()"
+      :aria-checked="modelValue"
       :aria-label="ariaLabelComputed"
       :disabled="disabled || loading"
       :data-on="isOn"

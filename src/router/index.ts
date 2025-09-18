@@ -1,24 +1,30 @@
-import { createRouter, createWebHistory, type RouteRecordRaw, type RouteLocationNormalized } from 'vue-router'
-import { h } from 'vue'
+import {
+  createRouter,
+  createWebHistory,
+  type RouteRecordRaw,
+  type RouteLocationNormalized,
+} from 'vue-router';
+import { h } from 'vue';
 
 // Eliminados imports directos de vistas de idiomas; ahora se usan lazy imports en LANGUAGE_CHILD_ROUTES.
 
-import { usePermissionsStore } from '@/stores/permissions'
+import { usePermissionsStore } from '@/stores/permissions';
 
-import { useAuthStore } from '@/stores/auth'
-import { defineProtectedRoute, protectedLazyView } from './routeGuards'
+import { useAuthStore } from '@/stores/auth';
+import { defineProtectedRoute, protectedLazyView } from './routeGuards';
+import { config } from '@/config/env';
 
 /**
  * Definición de cada sección de configuración.
  */
 export interface SettingsSection {
-  id: string
-  label: string
-  description?: string
-  routeName: string
-  path: string
-  icon?: string
-  implemented?: boolean
+  id: string;
+  label: string;
+  description?: string;
+  routeName: string;
+  path: string;
+  icon?: string;
+  implemented?: boolean;
 }
 
 /**
@@ -94,24 +100,24 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     routeName: 'settings-about',
     path: '/settings/about',
   },
-]
+];
 
 /**
  * Mapa rápido id -> sección.
  */
 const SECTION_MAP: Record<string, SettingsSection> = SETTINGS_SECTIONS.reduce(
   (acc, s) => {
-    acc[s.id] = s
-    return acc
+    acc[s.id] = s;
+    return acc;
   },
-  {} as Record<string, SettingsSection>
-)
+  {} as Record<string, SettingsSection>,
+);
 
 /**
  * Helper de acceso O(1) a una sección por id.
  */
 export function getSectionById(id: string): SettingsSection | undefined {
-  return SECTION_MAP[id]
+  return SECTION_MAP[id];
 }
 
 /**
@@ -131,12 +137,16 @@ const GenericPlaceholderView = () =>
           // import { h } from 'vue'
           return h('div', { class: 'p-10 max-w-3xl' }, [
             h('h1', { class: 'text-2xl font-semibold mb-4' }, 'Sección no disponible'),
-            h('p', { class: 'text-neutral-600 text-sm leading-relaxed' }, 'Esta sección todavía no tiene una vista implementada.'),
-          ])
+            h(
+              'p',
+              { class: 'text-neutral-600 text-sm leading-relaxed' },
+              'Esta sección todavía no tiene una vista implementada.',
+            ),
+          ]);
         },
       },
-    }
-  })
+    };
+  });
 
 function buildSectionRoutes(): RouteRecordRaw[] {
   // Mapa de componentes (lazy) para cada sección implementada.
@@ -153,11 +163,11 @@ function buildSectionRoutes(): RouteRecordRaw[] {
     reset: () => import('@/views/settings/ResetView.vue'),
     ai: () => import('@/views/settings/AiView.vue'),
     about: () => import('@/views/settings/AboutView.vue'),
-  }
+  };
 
   return SETTINGS_SECTIONS.map<RouteRecordRaw>((section) => {
-    const { label, id, routeName, path } = section
-    const component = SECTION_COMPONENTS[id] || GenericPlaceholderView
+    const { label, id, routeName, path } = section;
+    const component = SECTION_COMPONENTS[id] || GenericPlaceholderView;
     return {
       path,
       name: routeName,
@@ -166,8 +176,8 @@ function buildSectionRoutes(): RouteRecordRaw[] {
         sectionId: id,
         title: label,
       },
-    }
-  })
+    };
+  });
 }
 
 /**
@@ -183,7 +193,7 @@ const demoProtectedRoute = defineProtectedRoute({
   requiredRoles: ['admin'],
   anyScope: ['settings.write'],
   metaExtra: { icon: 'lock-closed' },
-})
+});
 
 const LANGUAGE_CHILD_ROUTES: RouteRecordRaw[] = [
   {
@@ -231,7 +241,7 @@ const LANGUAGE_CHILD_ROUTES: RouteRecordRaw[] = [
     redirect: { name: 'settings-languages-preferred' },
     meta: { sectionId: 'languages', title: 'Idiomas' },
   },
-]
+];
 
 const routes: RouteRecordRaw[] = [
   {
@@ -265,15 +275,15 @@ const routes: RouteRecordRaw[] = [
 
     redirect: '/settings/profiles',
   },
-]
+];
 
 export const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL || '/'),
+  history: createWebHistory(config.baseUrl),
   routes,
   scrollBehavior() {
-    return { top: 0 }
+    return { top: 0 };
   },
-})
+});
 
 /**
 
@@ -302,63 +312,63 @@ export const router = createRouter({
  *  - Si no cumple los requisitos -> redirige a settings-profiles.
  *  - Ajusta la constante FALLBACK_ROUTE si añades pantalla de login propia.
  */
-const FALLBACK_ROUTE = { name: 'settings-profiles' }
+const FALLBACK_ROUTE = { name: 'settings-profiles' };
 
 router.beforeEach((to, _from, next) => {
   try {
-    const meta = (to.meta || {}) as Record<string, unknown>
-    const requiredScopes = meta.requiredScopes as string[] | undefined
-    const anyScope = meta.anyScope as string[] | undefined
-    const requiredRoles = meta.requiredRoles as string[] | undefined
-    const anyRole = meta.anyRole as string[] | undefined
+    const meta = (to.meta || {}) as Record<string, unknown>;
+    const requiredScopes = meta.requiredScopes as string[] | undefined;
+    const anyScope = meta.anyScope as string[] | undefined;
+    const requiredRoles = meta.requiredRoles as string[] | undefined;
+    const anyRole = meta.anyRole as string[] | undefined;
 
     // Si no hay requisitos, continuar
     if (!requiredScopes && !anyScope && !requiredRoles && !anyRole) {
-      return next()
+      return next();
     }
 
-    const auth = useAuthStore()
-    const perms = usePermissionsStore()
+    const auth = useAuthStore();
+    const perms = usePermissionsStore();
 
     // Requiere autenticación implícita si hay restricciones
     if (!auth.isAuthenticated) {
-      return next(FALLBACK_ROUTE)
+      return next(FALLBACK_ROUTE);
     }
 
     // Scopes (todos)
     if (requiredScopes && !requiredScopes.every((s) => perms.hasScope(s))) {
-      return next(FALLBACK_ROUTE)
+      return next(FALLBACK_ROUTE);
     }
     // Scopes (alguno)
     if (anyScope && !anyScope.some((s) => perms.hasScope(s))) {
-      return next(FALLBACK_ROUTE)
+      return next(FALLBACK_ROUTE);
     }
     // Roles (todos)
     if (requiredRoles && !requiredRoles.every((r) => perms.hasRole(r))) {
-      return next(FALLBACK_ROUTE)
+      return next(FALLBACK_ROUTE);
     }
     // Roles (alguno)
     if (anyRole && !anyRole.some((r) => perms.hasRole(r))) {
-      return next(FALLBACK_ROUTE)
+      return next(FALLBACK_ROUTE);
     }
 
-    return next()
+    return next();
   } catch (err) {
-    if (import.meta.env.DEV) {
+    if (config.isDev) {
       // eslint-disable-next-line no-console
-      console.error('[router][auth-guard] Error evaluando permisos:', err)
+      console.error('[router][auth-guard] Error evaluando permisos:', err);
     }
-    return next(FALLBACK_ROUTE)
+    return next(FALLBACK_ROUTE);
   }
-})
+});
 
 /**
  * Actualiza el título del documento tras cada navegación.
  */
 router.afterEach((to: RouteLocationNormalized) => {
-  const baseTitle = 'Configuración'
-  const sectionTitle = (to.meta && (to.meta as { title?: string }).title) || ''
-  document.title = sectionTitle ? `${sectionTitle} • ${baseTitle}` : baseTitle
-})
+  const baseTitle = 'Configuración';
+  const sectionTitle = (to.meta && (to.meta as { title?: string }).title) || '';
+  document.title = sectionTitle ? `${sectionTitle} • ${baseTitle}` : baseTitle;
+});
 
-export default router
+export default router;

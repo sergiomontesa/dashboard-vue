@@ -15,57 +15,49 @@
  * (e.g., trailing slashes) and a single place to add validation.
  */
 
-/* ---------------------------------------------------------
- * Type Declarations for injected constants (compile-time)
- * ------------------------------------------------------- */
-declare const __APP_ENV__: string | undefined
-declare const __API_BASE__: string | undefined
-declare const __AUTH_API__: string | undefined
-declare const __ANALYTICS_API__: string | undefined
-
 interface RawEnv {
-  APP_ENV?: string
-  VITE_BASE_URL?: string
-  VITE_API_BASE?: string
-  VITE_AUTH_API?: string
-  VITE_ANALYTICS_API?: string
-  [k: string]: any
+  APP_ENV?: string;
+  VITE_BASE_URL?: string;
+  VITE_API_BASE?: string;
+  VITE_AUTH_API?: string;
+  VITE_ANALYTICS_API?: string;
+  [k: string]: any;
 }
 
-export type AppRuntimeEnv = 'development' | 'staging' | 'test' | 'production' | 'unknown'
+export type AppRuntimeEnv = 'development' | 'staging' | 'test' | 'production' | 'unknown';
 
 export interface AppConfig {
   /**
    * Normalized application environment (development | staging | test | production).
    */
-  appEnv: AppRuntimeEnv
+  appEnv: AppRuntimeEnv;
   /**
    * Base public path the SPA is served from (Vite's base). Always ends with slash.
    */
-  baseUrl: string
+  baseUrl: string;
   /**
    * Primary backend API base endpoint. Always ends with slash.
    */
-  apiBase: string
+  apiBase: string;
   /**
    * Authentication service base endpoint (optional). Ends with slash if present.
    */
-  authApi: string | null
+  authApi: string | null;
   /**
    * Analytics / telemetry endpoint (optional). Ends with slash if present.
    */
-  analyticsApi: string | null
+  analyticsApi: string | null;
   /**
    * Raw environment snapshot (for debugging / logging).
    */
-  raw: RawEnv
+  raw: RawEnv;
   /**
    * Convenience: true if NODE_ENV-like behavior is prod (i.e. appEnv === 'production').
    */
-  isProd: boolean
-  isDev: boolean
-  isStaging: boolean
-  isTest: boolean
+  isProd: boolean;
+  isDev: boolean;
+  isStaging: boolean;
+  isTest: boolean;
 }
 
 /* ---------------------------------------------------------
@@ -76,40 +68,40 @@ export interface AppConfig {
  * Ensures a value ends with a single '/'.
  */
 function withTrailingSlash(value: string | undefined | null): string {
-  if (!value) return ''
-  return value.endsWith('/') ? value : value + '/'
+  if (!value) return '';
+  return value.endsWith('/') ? value : value + '/';
 }
 
 /**
  * Basic heuristic normalization for environment name.
  */
 function normalizeEnv(env?: string): AppRuntimeEnv {
-  if (!env) return 'unknown'
-  const lower = env.toLowerCase()
-  if (['dev', 'development', 'local'].includes(lower)) return 'development'
-  if (['stage', 'staging'].includes(lower)) return 'staging'
-  if (['test', 'testing', 'ci'].includes(lower)) return 'test'
-  if (['prod', 'production'].includes(lower)) return 'production'
-  return 'unknown'
+  if (!env) return 'unknown';
+  const lower = env.toLowerCase();
+  if (['dev', 'development', 'local'].includes(lower)) return 'development';
+  if (['stage', 'staging'].includes(lower)) return 'staging';
+  if (['test', 'testing', 'ci'].includes(lower)) return 'test';
+  if (['prod', 'production'].includes(lower)) return 'production';
+  return 'unknown';
 }
 
 /**
  * Pick first non-empty candidate.
  */
 function firstDefined<T>(...candidates: (T | undefined | null)[]): T | undefined {
-  return candidates.find((v) => v !== undefined && v !== null)
+  return candidates.find((v) => v !== undefined && v !== null);
 }
 
 /* ---------------------------------------------------------
  * Raw environment extraction
  * ------------------------------------------------------- */
 const raw: RawEnv = {
-  APP_ENV: firstDefined(__APP_ENV__, (import.meta as any).env?.APP_ENV),
-  VITE_BASE_URL: (import.meta as any).env?.VITE_BASE_URL,
-  VITE_API_BASE: firstDefined(__API_BASE__, (import.meta as any).env?.VITE_API_BASE),
-  VITE_AUTH_API: firstDefined(__AUTH_API__, (import.meta as any).env?.VITE_AUTH_API),
-  VITE_ANALYTICS_API: firstDefined(__ANALYTICS_API__, (import.meta as any).env?.VITE_ANALYTICS_API),
-}
+  APP_ENV: firstDefined(__APP_ENV__, import.meta.env?.APP_ENV),
+  VITE_BASE_URL: import.meta.env?.VITE_BASE_URL,
+  VITE_API_BASE: firstDefined(__API_BASE__, import.meta.env?.VITE_API_BASE),
+  VITE_AUTH_API: firstDefined(__AUTH_API__, import.meta.env?.VITE_AUTH_API),
+  VITE_ANALYTICS_API: firstDefined(__ANALYTICS_API__, import.meta.env?.VITE_ANALYTICS_API),
+};
 
 /* ---------------------------------------------------------
  * Fallback defaults (adjust as needed)
@@ -119,33 +111,36 @@ const DEFAULTS = {
   authApi: null as string | null,
   analyticsApi: null as string | null,
   baseUrl: '/',
-}
+};
 
 /* ---------------------------------------------------------
  * Build the normalized configuration
  * ------------------------------------------------------- */
-const appEnv: AppRuntimeEnv = normalizeEnv(raw.APP_ENV || (import.meta as any).env?.MODE)
+const appEnv: AppRuntimeEnv = normalizeEnv(raw.APP_ENV || import.meta.env?.MODE);
 
 /**
  * Returns a non-empty string or fallback.
  */
-function resolvedOr<T extends string | null>(value: string | undefined | null, fallback: T): T | string {
-  return value && value.trim().length > 0 ? value : fallback
+function resolvedOr<T extends string | null>(
+  value: string | undefined | null,
+  fallback: T,
+): T | string {
+  return value && value.trim().length > 0 ? value : fallback;
 }
 
-const baseUrl = withTrailingSlash(resolvedOr(raw.VITE_BASE_URL, DEFAULTS.baseUrl))
+const baseUrl = withTrailingSlash(resolvedOr(raw.VITE_BASE_URL, DEFAULTS.baseUrl));
 
-const apiBase = withTrailingSlash(resolvedOr(raw.VITE_API_BASE, DEFAULTS.apiBase))
+const apiBase = withTrailingSlash(resolvedOr(raw.VITE_API_BASE, DEFAULTS.apiBase));
 
 const authApi = (() => {
-  const v = resolvedOr(raw.VITE_AUTH_API, DEFAULTS.authApi)
-  return v ? withTrailingSlash(v) : null
-})()
+  const v = resolvedOr(raw.VITE_AUTH_API, DEFAULTS.authApi);
+  return v ? withTrailingSlash(v) : null;
+})();
 
 const analyticsApi = (() => {
-  const v = resolvedOr(raw.VITE_ANALYTICS_API, DEFAULTS.analyticsApi)
-  return v ? withTrailingSlash(v) : null
-})()
+  const v = resolvedOr(raw.VITE_ANALYTICS_API, DEFAULTS.analyticsApi);
+  return v ? withTrailingSlash(v) : null;
+})();
 
 /**
  * Immutable configuration object.
@@ -161,33 +156,35 @@ export const config: AppConfig = Object.freeze({
   isDev: appEnv === 'development',
   isStaging: appEnv === 'staging',
   isTest: appEnv === 'test',
-})
+});
 
 /* ---------------------------------------------------------
  * Developer Diagnostics (only in dev)
  * ------------------------------------------------------- */
 if (config.isDev) {
   // Warn on suspicious values
-  const warnings: string[] = []
+  const warnings: string[] = [];
 
   if (!raw.VITE_API_BASE) {
-    warnings.push('[env] VITE_API_BASE no está definido. Usando fallback: ' + config.apiBase)
+    warnings.push('[env] VITE_API_BASE no está definido. Usando fallback: ' + config.apiBase);
   }
   if (config.apiBase === '/' || config.apiBase === '//') {
-    warnings.push('[env] apiBase parece apuntar a raíz "/". ¿Es intencional?')
+    warnings.push('[env] apiBase parece apuntar a raíz "/". ¿Es intencional?');
   }
   if (config.authApi && config.authApi === config.apiBase) {
-    warnings.push('[env] authApi coincide exactamente con apiBase; podrías querer endpoints separados.')
+    warnings.push(
+      '[env] authApi coincide exactamente con apiBase; podrías querer endpoints separados.',
+    );
   }
 
   if (warnings.length) {
     // eslint-disable-next-line no-console
-    console.groupCollapsed('%c[Env Diagnostics]', 'color:#2563eb;font-weight:600;')
-    warnings.forEach((w) => console.warn(w))
+    console.groupCollapsed('%c[Env Diagnostics]', 'color:#2563eb;font-weight:600;');
+    warnings.forEach((w) => console.warn(w));
     // eslint-disable-next-line no-console
-    console.table(config)
+    console.table(config);
     // eslint-disable-next-line no-console
-    console.groupEnd()
+    console.groupEnd();
   }
 }
 
@@ -199,7 +196,7 @@ if (config.isDev) {
  * Shallow read-only accessor (helps with tree-shaking if partially imported).
  */
 export function getConfig(): AppConfig {
-  return config
+  return config;
 }
 
 /**
@@ -207,14 +204,14 @@ export function getConfig(): AppConfig {
  * Ensures there is exactly one slash between segments.
  */
 export function buildApiUrl(...segments: string[]): string {
-  const base = config.apiBase
+  const base = config.apiBase;
   return (
     base +
     segments
       .map((s) => s.replace(/^\/+|\/+$/g, ''))
       .filter(Boolean)
       .join('/')
-  )
+  );
 }
 
 /**
@@ -222,7 +219,7 @@ export function buildApiUrl(...segments: string[]): string {
  */
 export function buildAuthUrl(...segments: string[]): string {
   if (!config.authApi) {
-    throw new Error('[env] authApi no está configurado.')
+    throw new Error('[env] authApi no está configurado.');
   }
   return (
     config.authApi +
@@ -230,7 +227,7 @@ export function buildAuthUrl(...segments: string[]): string {
       .map((s) => s.replace(/^\/+|\/+$/g, ''))
       .filter(Boolean)
       .join('/')
-  )
+  );
 }
 
 /**
@@ -238,7 +235,7 @@ export function buildAuthUrl(...segments: string[]): string {
  */
 export function buildAnalyticsUrl(...segments: string[]): string {
   if (!config.analyticsApi) {
-    throw new Error('[env] analyticsApi no está configurado.')
+    throw new Error('[env] analyticsApi no está configurado.');
   }
   return (
     config.analyticsApi +
@@ -246,7 +243,7 @@ export function buildAnalyticsUrl(...segments: string[]): string {
       .map((s) => s.replace(/^\/+|\/+$/g, ''))
       .filter(Boolean)
       .join('/')
-  )
+  );
 }
 
 /* ---------------------------------------------------------

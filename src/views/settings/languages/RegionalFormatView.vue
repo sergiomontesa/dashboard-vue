@@ -456,16 +456,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue';
 
 interface LocaleOption {
-  code: string
-  label: string
+  code: string;
+  label: string;
 }
 
 interface CurrencyOption {
-  code: string
-  name: string
+  code: string;
+  name: string;
 }
 
 const availableLocales: LocaleOption[] = [
@@ -478,7 +478,7 @@ const availableLocales: LocaleOption[] = [
   { code: 'pt-PT', label: 'Portugués (Portugal)' },
   { code: 'pt-BR', label: 'Portugués (Brasil)' },
   { code: 'it-IT', label: 'Italiano (Italia)' },
-]
+];
 
 const currencies: CurrencyOption[] = [
   { code: 'EUR', name: 'Euro' },
@@ -487,48 +487,48 @@ const currencies: CurrencyOption[] = [
   { code: 'MXN', name: 'Peso mexicano' },
   { code: 'BRL', name: 'Real brasileño' },
   { code: 'JPY', name: 'Yen japonés' },
-]
+];
 
-const baseLocale = ref<string>('es-ES')
-const fallbackLocale = ref<string>('')
-const currency = ref<string>('EUR')
-const measurementSystem = ref<'metric' | 'imperial' | 'auto'>('metric')
-const weekStartsOn = ref<'0' | '1' | '6'>('1')
+const baseLocale = ref<string>('es-ES');
+const fallbackLocale = ref<string>('');
+const currency = ref<string>('EUR');
+const measurementSystem = ref<'metric' | 'imperial' | 'auto'>('metric');
+const weekStartsOn = ref<'0' | '1' | '6'>('1');
 
-const defaultDateFmt = 'dd/MM/yyyy'
-const defaultTimeFmt = 'HH:mm'
-const customDateFmt = ref<string>(defaultDateFmt)
-const customTimeFmt = ref<string>(defaultTimeFmt)
+const defaultDateFmt = 'dd/MM/yyyy';
+const defaultTimeFmt = 'HH:mm';
+const customDateFmt = ref<string>(defaultDateFmt);
+const customTimeFmt = ref<string>(defaultTimeFmt);
 
-const use24h = ref(true)
-const relativeDates = ref(true)
-const padWeekNumbers = ref(false)
+const use24h = ref(true);
+const relativeDates = ref(true);
+const padWeekNumbers = ref(false);
 
-const decimalSeparator = ref<'auto' | '.' | ','>('auto')
-const groupSeparator = ref<'auto' | '.' | ',' | ' ' | "'">('auto')
-const compactThousands = ref(false)
-const showTrailingZeros = ref(false)
-const abbreviateCurrency = ref(false)
+const decimalSeparator = ref<'auto' | '.' | ','>('auto');
+const groupSeparator = ref<'auto' | '.' | ',' | ' ' | "'">('auto');
+const compactThousands = ref(false);
+const showTrailingZeros = ref(false);
+const abbreviateCurrency = ref(false);
 
-const saving = ref(false)
-const savedAt = ref<Date | null>(null)
+const saving = ref(false);
+const savedAt = ref<Date | null>(null);
 
 interface Snapshot {
-  baseLocale: string
-  fallbackLocale: string
-  currency: string
-  measurementSystem: string
-  weekStartsOn: string
-  dateFmt: string
-  timeFmt: string
-  use24h: boolean
-  relativeDates: boolean
-  padWeekNumbers: boolean
-  decimalSeparator: string
-  groupSeparator: string
-  compactThousands: boolean
-  showTrailingZeros: boolean
-  abbreviateCurrency: boolean
+  baseLocale: string;
+  fallbackLocale: string;
+  currency: string;
+  measurementSystem: string;
+  weekStartsOn: string;
+  dateFmt: string;
+  timeFmt: string;
+  use24h: boolean;
+  relativeDates: boolean;
+  padWeekNumbers: boolean;
+  decimalSeparator: string;
+  groupSeparator: string;
+  compactThousands: boolean;
+  showTrailingZeros: boolean;
+  abbreviateCurrency: boolean;
 }
 
 function buildSnapshot(): Snapshot {
@@ -548,98 +548,104 @@ function buildSnapshot(): Snapshot {
     compactThousands: compactThousands.value,
     showTrailingZeros: showTrailingZeros.value,
     abbreviateCurrency: abbreviateCurrency.value,
-  }
+  };
 }
 
-const initialSnapshot = ref<Snapshot>(buildSnapshot())
+const initialSnapshot = ref<Snapshot>(buildSnapshot());
 
 const hasChanges = computed(() => {
-  return JSON.stringify(buildSnapshot()) !== JSON.stringify(initialSnapshot.value)
-})
+  return JSON.stringify(buildSnapshot()) !== JSON.stringify(initialSnapshot.value);
+});
 
 const savedAtRelative = computed(() => {
-  if (!savedAt.value) return ''
-  const diff = Date.now() - savedAt.value.getTime()
-  if (diff < 60_000) return 'hace unos segundos'
-  if (diff < 3_600_000) return `hace ${Math.floor(diff / 60_000)} min`
-  return savedAt.value.toLocaleTimeString()
-})
+  if (!savedAt.value) return '';
+  const diff = Date.now() - savedAt.value.getTime();
+  if (diff < 60_000) return 'hace unos segundos';
+  if (diff < 3_600_000) return `hace ${Math.floor(diff / 60_000)} min`;
+  return savedAt.value.toLocaleTimeString();
+});
 
 watch(use24h, (val) => {
   if (val && customTimeFmt.value.includes('hh')) {
-    customTimeFmt.value = defaultTimeFmt
+    customTimeFmt.value = defaultTimeFmt;
   } else if (!val && !customTimeFmt.value.toLowerCase().includes('a')) {
-    customTimeFmt.value = 'hh:mm a'
+    customTimeFmt.value = 'hh:mm a';
   }
-})
+});
 
 function simulateFormat(fmt: string, type: 'date' | 'time'): string {
   // Simulación básica de tokens (demo)
-  const now = new Date('2024-01-23T15:07:45')
-  let out = fmt
+  const now = new Date('2024-01-23T15:07:45');
+  let out = fmt;
   if (type === 'date') {
     out = out
       .replace(/yyyy/g, String(now.getFullYear()))
       .replace(/dd/g, String(now.getDate()).padStart(2, '0'))
-      .replace(/MM/g, String(now.getMonth() + 1).padStart(2, '0'))
+      .replace(/MM/g, String(now.getMonth() + 1).padStart(2, '0'));
   } else {
-    let hours = now.getHours()
-    const minutes = String(now.getMinutes()).padStart(2, '0')
-    const seconds = String(now.getSeconds()).padStart(2, '0')
+    let hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
     if (out.includes('hh')) {
-      const h12 = hours % 12 || 12
-      out = out.replace(/hh/g, String(h12).padStart(2, '0'))
+      const h12 = hours % 12 || 12;
+      out = out.replace(/hh/g, String(h12).padStart(2, '0'));
     }
     if (out.includes('HH')) {
-      out = out.replace(/HH/g, String(hours).padStart(2, '0'))
+      out = out.replace(/HH/g, String(hours).padStart(2, '0'));
     }
-    out = out.replace(/mm/g, minutes).replace(/ss/g, seconds)
+    out = out.replace(/mm/g, minutes).replace(/ss/g, seconds);
     if (out.includes('a')) {
-      out = out.replace(/a/g, hours >= 12 ? 'PM' : 'AM')
+      out = out.replace(/a/g, hours >= 12 ? 'PM' : 'AM');
     }
   }
-  return out
+  return out;
 }
 
-const simulatedDateExample = computed(() => simulateFormat(customDateFmt.value || defaultDateFmt, 'date'))
-const simulatedTimeExample = computed(() => simulateFormat(customTimeFmt.value || defaultTimeFmt, 'time'))
+const simulatedDateExample = computed(() =>
+  simulateFormat(customDateFmt.value || defaultDateFmt, 'date'),
+);
+const simulatedTimeExample = computed(() =>
+  simulateFormat(customTimeFmt.value || defaultTimeFmt, 'time'),
+);
 
 function formatNumber(n: number): string {
   // Usar Intl y luego "forzar" ciertos separadores si se configuran manualmente
-  let options: Intl.NumberFormatOptions = {}
+  let options: Intl.NumberFormatOptions = {};
   if (showTrailingZeros.value) {
-    options.minimumFractionDigits = 2
-    options.maximumFractionDigits = 2
+    options.minimumFractionDigits = 2;
+    options.maximumFractionDigits = 2;
   } else {
-    options.maximumFractionDigits = 2
+    options.maximumFractionDigits = 2;
   }
 
-  const intl = new Intl.NumberFormat(baseLocale.value, options).format(n)
+  const intl = new Intl.NumberFormat(baseLocale.value, options).format(n);
 
   if (decimalSeparator.value === 'auto' && groupSeparator.value === 'auto') {
-    return intl
+    return intl;
   }
 
   // Intento heurístico: reemplazar último separador decimal
-  let normalized = intl
-  const parts = intl.match(/[\d.,'\s]+/)
+  let normalized = intl;
   // Simplificación: reemplazamos caracteres sobre un regex global
   if (decimalSeparator.value !== 'auto') {
     normalized = normalized.replace(/([0-9])([,\.])([0-9]{2})$/, (_, a, _sep, b) => {
-      return `${a}${decimalSeparator.value}${b}`
-    })
+      return `${a}${decimalSeparator.value}${b}`;
+    });
   }
   if (groupSeparator.value !== 'auto') {
     // Reemplazar todos los potenciales group separators (.,', espacio, ,) excepto el decimal final
     // Simplificado: quitar todos los separadores conocidos y aplicar uno nuevo
-    const dec = decimalSeparator.value === 'auto' ? /[.,]/ : new RegExp(`\\${decimalSeparator.value}`)
-    const split = normalized.split(dec)
-    const intPart = split[0].replace(/[.,'\s]/g, '')
-    const withGroups = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, groupSeparator.value)
+    const dec =
+      decimalSeparator.value === 'auto' ? /[.,]/ : new RegExp(`\\${decimalSeparator.value}`);
+    const split = normalized.split(dec);
+    const intPart = split[0]?.replace(/[.,'\s]/g, '') || '';
+    const withGroups = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, groupSeparator.value);
     normalized =
-      split.length > 1 ? `${withGroups}${decimalSeparator.value === 'auto' ? ',' : decimalSeparator.value}${split[1]}` : withGroups
+      split.length > 1
+        ? `${withGroups}${decimalSeparator.value === 'auto' ? ',' : decimalSeparator.value}${split[1]}`
+        : withGroups;
   }
-  return normalized
+  return normalized;
 }
 
 function formatCurrency(n: number): string {
@@ -649,8 +655,8 @@ function formatCurrency(n: number): string {
     currencyDisplay: abbreviateCurrency.value ? 'narrowSymbol' : 'symbol',
     maximumFractionDigits: showTrailingZeros.value ? 2 : 2,
     minimumFractionDigits: showTrailingZeros.value ? 2 : 0,
-  }
-  let base = new Intl.NumberFormat(baseLocale.value, opts).format(n)
+  };
+  let base = new Intl.NumberFormat(baseLocale.value, opts).format(n);
   if (compactThousands.value && Math.abs(n) >= 1000) {
     const compact = new Intl.NumberFormat(baseLocale.value, {
       notation: 'compact',
@@ -658,59 +664,59 @@ function formatCurrency(n: number): string {
       currency: currency.value,
       currencyDisplay: abbreviateCurrency.value ? 'narrowSymbol' : 'symbol',
       maximumFractionDigits: 1,
-    }).format(n)
-    base = compact
+    }).format(n);
+    base = compact;
   }
   // No aplicamos manualmente separadores aquí para no complicar el ejemplo
-  return base
+  return base;
 }
 
-const exampleNumberFormatted = computed(() => formatNumber(1234.5))
+const exampleNumberFormatted = computed(() => formatNumber(1234.5));
 const exampleBigNumberFormatted = computed(() => {
-  const base = compactThousands.value ? 1532000 : 1532000.5
-  return formatNumber(base)
-})
-const exampleCurrencyFormatted = computed(() => formatCurrency(1234.5))
-const exampleBigCurrencyFormatted = computed(() => formatCurrency(2532000.5))
+  const base = compactThousands.value ? 1532000 : 1532000.5;
+  return formatNumber(base);
+});
+const exampleCurrencyFormatted = computed(() => formatCurrency(1234.5));
+const exampleBigCurrencyFormatted = computed(() => formatCurrency(2532000.5));
 
 const measurementSystemLabel = computed(() => {
   switch (measurementSystem.value) {
     case 'metric':
-      return 'Métrico'
+      return 'Métrico';
     case 'imperial':
-      return 'Imperial'
+      return 'Imperial';
     default:
-      return 'Automático'
+      return 'Automático';
   }
-})
+});
 
-import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
+import ToggleSwitch from '@/components/ui/ToggleSwitch.vue';
 
 async function save() {
-  saving.value = true
-  await new Promise((r) => setTimeout(r, 800))
-  initialSnapshot.value = buildSnapshot()
-  savedAt.value = new Date()
-  saving.value = false
+  saving.value = true;
+  await new Promise((r) => setTimeout(r, 800));
+  initialSnapshot.value = buildSnapshot();
+  savedAt.value = new Date();
+  saving.value = false;
 }
 
 function resetChanges() {
-  const snap = initialSnapshot.value
-  baseLocale.value = snap.baseLocale
-  fallbackLocale.value = snap.fallbackLocale
-  currency.value = snap.currency
-  measurementSystem.value = snap.measurementSystem as any
-  weekStartsOn.value = snap.weekStartsOn as any
-  customDateFmt.value = snap.dateFmt
-  customTimeFmt.value = snap.timeFmt
-  use24h.value = snap.use24h
-  relativeDates.value = snap.relativeDates
-  padWeekNumbers.value = snap.padWeekNumbers
-  decimalSeparator.value = snap.decimalSeparator as any
-  groupSeparator.value = snap.groupSeparator as any
-  compactThousands.value = snap.compactThousands
-  showTrailingZeros.value = snap.showTrailingZeros
-  abbreviateCurrency.value = snap.abbreviateCurrency
+  const snap = initialSnapshot.value;
+  baseLocale.value = snap.baseLocale;
+  fallbackLocale.value = snap.fallbackLocale;
+  currency.value = snap.currency;
+  measurementSystem.value = snap.measurementSystem as any;
+  weekStartsOn.value = snap.weekStartsOn as any;
+  customDateFmt.value = snap.dateFmt;
+  customTimeFmt.value = snap.timeFmt;
+  use24h.value = snap.use24h;
+  relativeDates.value = snap.relativeDates;
+  padWeekNumbers.value = snap.padWeekNumbers;
+  decimalSeparator.value = snap.decimalSeparator as any;
+  groupSeparator.value = snap.groupSeparator as any;
+  compactThousands.value = snap.compactThousands;
+  showTrailingZeros.value = snap.showTrailingZeros;
+  abbreviateCurrency.value = snap.abbreviateCurrency;
 }
 </script>
 

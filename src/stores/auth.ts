@@ -73,8 +73,6 @@ interface RefreshState {
 /* Utilidades internas                                                        */
 /* -------------------------------------------------------------------------- */
 
-const DEFAULT_PROACTIVE_WINDOW_MS = 15_000
-
 /**
  * Comprueba tiempo restante de expiración (si el backend envió accessTokenExpiresAt),
  * retorna null si no existe metadato.

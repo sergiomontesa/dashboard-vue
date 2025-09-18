@@ -56,8 +56,8 @@
  * -----------------------------------------------------------------------------
  */
 
-import type { RouteRecordRaw, RouteComponent } from 'vue-router'
-import { h } from 'vue'
+import type { RouteRecordRaw, RouteComponent } from 'vue-router';
+import { h } from 'vue';
 
 /* -------------------------------------------------------------------------- */
 /* Tipos                                                                      */
@@ -71,54 +71,59 @@ export interface ProtectedRouteMeta {
   /**
    * Scopes que el usuario debe poseer TODOS.
    */
-  requiredScopes?: string[]
+  requiredScopes?: string[];
   /**
    * Scopes de los que debe poseer al menos UNO.
    */
-  anyScope?: string[]
+  anyScope?: string[];
   /**
    * Roles que el usuario debe poseer TODOS.
    */
-  requiredRoles?: string[]
+  requiredRoles?: string[];
   /**
    * Roles de los que debe poseer al menos UNO.
    */
-  anyRole?: string[]
+  anyRole?: string[];
   /**
    * Título para el <document.title> (el guard actual ya soporta meta.title).
    */
-  title?: string
+  title?: string;
   /**
    * Descripción opcional (para breadcrumbs / tooltips / auditoría).
    */
-  description?: string
+  description?: string;
   /**
    * Cualquier otra cosa arbitraria.
    */
-  [k: string]: unknown
+  [k: string]: unknown;
 }
 
 /**
- * Parámetros para definir una ruta protegida.
+ * Opciones para defineProtectedRoute().
  */
-export interface DefineProtectedRouteOptions extends Omit<RouteRecordRaw, 'meta' | 'component'> {
+interface DefineProtectedRouteOptions
+  extends Omit<RouteRecordRaw, 'component' | 'meta' | 'children'> {
   /**
    * Componente (sin envolver) o función de carga lazy.
    */
-  component: RouteComponent | (() => Promise<unknown>)
+  component: RouteComponent | (() => Promise<unknown>);
   /**
    * Metadatos de permisos y adicionales.
    */
-  title?: string
-  description?: string
-  requiredScopes?: string[]
-  anyScope?: string[]
-  requiredRoles?: string[]
-  anyRole?: string[]
+  title?: string;
+  description?: string;
+  requiredScopes?: string[];
+  anyScope?: string[];
+  requiredRoles?: string[];
+  anyRole?: string[];
   /**
    * Meta adicional opcional (se fusiona, no se sobreescribe).
    */
-  metaExtra?: Record<string, unknown>
+  metaExtra?: Record<string, unknown>;
+  /**
+   * Children opcional para sub-rutas.
+   */
+  children?: RouteRecordRaw[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -129,10 +134,10 @@ export interface DefineProtectedRouteOptions extends Omit<RouteRecordRaw, 'meta'
  * Normaliza arrays: elimina valores vacíos, duplica y garantiza array o undefined.
  */
 function normalizeStringArray(value?: string[]): string[] | undefined {
-  if (!value || !Array.isArray(value)) return undefined
-  const filtered = value.map((v) => (v ?? '').trim()).filter(Boolean)
-  if (!filtered.length) return undefined
-  return Array.from(new Set(filtered))
+  if (!value || !Array.isArray(value)) return undefined;
+  const filtered = value.map((v) => (v ?? '').trim()).filter(Boolean);
+  if (!filtered.length) return undefined;
+  return Array.from(new Set(filtered));
 }
 
 /**
@@ -146,25 +151,25 @@ function buildProtectedMeta(opts: DefineProtectedRouteOptions): ProtectedRouteMe
     anyScope: normalizeStringArray(opts.anyScope),
     requiredRoles: normalizeStringArray(opts.requiredRoles),
     anyRole: normalizeStringArray(opts.anyRole),
-  }
+  };
 
   // Limpieza: elimina claves undefined para mantener meta limpio
   Object.keys(meta).forEach((k) => {
     if (meta[k as keyof ProtectedRouteMeta] == null) {
-      delete meta[k as keyof ProtectedRouteMeta]
+      delete meta[k as keyof ProtectedRouteMeta];
     }
-  })
+  });
 
   // Fusionar metaExtra (sin pisar permisos si ya existen)
   if (opts.metaExtra) {
     for (const [k, v] of Object.entries(opts.metaExtra)) {
       if (meta[k as keyof ProtectedRouteMeta] === undefined) {
-        ;(meta as Record<string, unknown>)[k] = v
+        (meta as Record<string, unknown>)[k] = v;
       }
     }
   }
 
-  return meta
+  return meta;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -177,52 +182,59 @@ function buildProtectedMeta(opts: DefineProtectedRouteOptions): ProtectedRouteMe
  */
 export function defineProtectedRoute(options: DefineProtectedRouteOptions): RouteRecordRaw {
   if (!options.path) {
-    throw new Error('[defineProtectedRoute] "path" es obligatorio')
+    throw new Error('[defineProtectedRoute] "path" es obligatorio');
   }
   if (!options.name) {
-    throw new Error('[defineProtectedRoute] "name" es obligatorio para rutas protegidas')
+    throw new Error('[defineProtectedRoute] "name" es obligatorio para rutas protegidas');
   }
   if (!options.component) {
-    throw new Error('[defineProtectedRoute] "component" es obligatorio')
+    throw new Error('[defineProtectedRoute] "component" es obligatorio');
   }
 
-  const { component, children, ...rest } = options
-  const protectedMeta = buildProtectedMeta(options)
+  const {
+    component,
+    children,
+    title,
+    description,
+    requiredScopes,
+    anyScope,
+    requiredRoles,
+    anyRole,
+    metaExtra,
+    components,
+    ...rest
+  } = options;
+  const protectedMeta = buildProtectedMeta(options);
 
   const record: RouteRecordRaw = {
     ...rest,
     component: component as RouteComponent,
     meta: {
-      ...(rest.meta || {}),
       ...protectedMeta,
     },
-  }
+    children: children || [],
+  };
 
-  if (children && Array.isArray(children)) {
-    // Permite pasar sub-rutas ya definidas (no se recalculan permisos para hijas automáticamente)
-    record.children = children
-  }
-
-  return record
+  return record;
 }
 
 /**
  * Crea un loader lazy simple que preserva tipado y propaga errores con fallback opcional.
  */
-export function lazyView<T extends object = any>(
+export function lazyView(
   loader: () => Promise<{ default: RouteComponent }>,
-  fallback?: RouteComponent
+  fallback?: RouteComponent,
 ): () => Promise<RouteComponent> {
   return async () => {
     try {
-      const mod = await loader()
-      return mod.default
+      const mod = await loader();
+      return mod.default;
     } catch (err) {
       if (import.meta.env.DEV) {
         // eslint-disable-next-line no-console
-        console.error('[lazyView] Error cargando vista lazy:', err)
+        console.error('[lazyView] Error cargando vista lazy:', err);
       }
-      if (fallback) return fallback
+      if (fallback) return fallback;
       // Fallback mínimo embebido
 
       return {
@@ -230,11 +242,15 @@ export function lazyView<T extends object = any>(
 
         render() {
           // Nota: si 'h' no está importado en el archivo, añade: import { h } from 'vue'
-          return h('div', { class: 'p-8 text-red-600 text-sm leading-relaxed' }, 'Error cargando la vista. Reintenta más tarde.')
+          return h(
+            'div',
+            { class: 'p-8 text-red-600 text-sm leading-relaxed' },
+            'Error cargando la vista. Reintenta más tarde.',
+          );
         },
-      } as RouteComponent
+      } as RouteComponent;
     }
-  }
+  };
 }
 
 /**
@@ -247,12 +263,15 @@ export function lazyView<T extends object = any>(
  *   requiredScopes: ['demo.access']
  * })
  */
-export function protectedLazyView(loader: () => Promise<{ default: RouteComponent }>, fallback?: RouteComponent): RouteComponent {
+export function protectedLazyView(
+  loader: () => Promise<{ default: RouteComponent }>,
+  fallback?: RouteComponent,
+): RouteComponent {
   // Devolvemos una función que Vue Router entiende como componente async
   return Object.assign(() => lazyView(loader, fallback)(), {
     // Metadato opcional para debugging
     __protected: true,
-  })
+  });
 }
 
 /**
@@ -281,11 +300,11 @@ export function protectedLazyView(loader: () => Promise<{ default: RouteComponen
  *  // ]
  */
 export function protectedGroup(prefix: string, routes: RouteRecordRaw[]): RouteRecordRaw[] {
-  const clean = prefix.replace(/\/+$/, '')
+  const clean = prefix.replace(/\/+$/, '');
   return routes.map((r) => {
-    const path = r.path.startsWith('/') ? r.path : `${clean}/${r.path}`.replace(/\/{2,}/g, '/')
-    return { ...r, path }
-  })
+    const path = r.path.startsWith('/') ? r.path : `${clean}/${r.path}`.replace(/\/{2,}/g, '/');
+    return { ...r, path };
+  });
 }
 
 /* -------------------------------------------------------------------------- */

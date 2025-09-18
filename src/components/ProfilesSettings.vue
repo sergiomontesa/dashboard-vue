@@ -257,9 +257,10 @@ import {
   CircleStackIcon,
   GlobeAltIcon,
   UserCircleIcon,
-} from '@heroicons/vue/24/outline'
-import { ref, computed, defineComponent } from 'vue'
-import type { PropType } from 'vue'
+} from '@heroicons/vue/24/outline';
+import { ref, computed, defineComponent } from 'vue';
+import type { PropType } from 'vue';
+import { config } from '@/config/env';
 
 /* -------------------------------------------------------------
  * Icono Cookie (no existe en heroicons)
@@ -275,14 +276,14 @@ const CookieIcon = defineComponent({
       <path d="M9.75 12.75h.008v.008H9.75v-.008zM14.25 10.5h.008v.008h-.008V10.5zM12.75 15h.008v.008h-.008V15z" />
     </svg>
   `,
-})
+});
 
 /* -------------------------------------------------------------
  * Estado principal de perfiles
  * ----------------------------------------------------------- */
 interface Account {
-  id: string
-  email: string
+  id: string;
+  email: string;
 }
 
 const primaryProfile = ref({
@@ -290,53 +291,53 @@ const primaryProfile = ref({
   initials: 'P1',
   note: 'Realice una copia de seguridad de los datos de exploración y vea sus favoritos, contraseñas y mucho más en todos sus dispositivos.',
   signedIn: false,
-})
+});
 
 const accounts = ref<Account[]>([
   { id: 'a1', email: 'sergiomontesa@hotmail.com' },
   { id: 'a2', email: 'otro.usuario@example.com' },
-])
+]);
 
-const selectedAccountId = ref(accounts.value[0]?.id ?? '')
+const selectedAccountId = ref(accounts.value[0]?.id ?? '');
 
 function onSelectAccount() {
   /* Hook para lógica extra si hiciera falta */
 }
 
-const showPrivacy = ref(false)
-const syncEnabled = ref(false)
-const rewardsJoined = ref(false)
+const showPrivacy = ref(false);
+const syncEnabled = ref(false);
+const rewardsJoined = ref(false);
 
 function toggleSync() {
-  syncEnabled.value = !syncEnabled.value
+  syncEnabled.value = !syncEnabled.value;
 }
 
 function signIn() {
-  primaryProfile.value.signedIn = true
+  primaryProfile.value.signedIn = true;
 }
 
 function createNewProfile() {
-  const idx = accounts.value.length + 1
-  accounts.value.push({ id: 'a' + idx, email: `nuevo.perfil${idx}@example.com` })
-  const last = accounts.value[accounts.value.length - 1]
-  selectedAccountId.value = last ? last.id : ''
+  const idx = accounts.value.length + 1;
+  accounts.value.push({ id: 'a' + idx, email: `nuevo.perfil${idx}@example.com` });
+  const last = accounts.value[accounts.value.length - 1];
+  selectedAccountId.value = last ? last.id : '';
 }
 
 function openProfilesManager() {
-  openDialog('profilesManager')
+  openDialog('profilesManager');
 }
 
 /* -------------------------------------------------------------
  * Opciones de perfil
  * ----------------------------------------------------------- */
 interface ProfileOptionConfig {
-  id: string
-  title: string
-  description?: string
-  badge?: string
-  action?: string
-  disabled?: boolean
-  icon?: any
+  id: string;
+  title: string;
+  description?: string;
+  badge?: string;
+  action?: string;
+  disabled?: boolean;
+  icon?: any;
 }
 
 const profileOptions = ref<ProfileOptionConfig[]>([
@@ -365,12 +366,12 @@ const profileOptions = ref<ProfileOptionConfig[]>([
     description: 'Alias, color y avatar',
     icon: UserCircleIcon,
   },
-])
+]);
 
 function handleProfileOption(opt: ProfileOptionConfig) {
-  openDialog('generic')
-  if (import.meta.env.DEV) {
-    console.debug('[ProfilesSettings] Opción perfil:', opt.id)
+  openDialog('generic');
+  if (config.isDev) {
+    console.debug('[ProfilesSettings] Opción perfil:', opt.id);
   }
 }
 
@@ -386,46 +387,50 @@ type DialogKind =
   | 'windowsShare'
   | 'profilesManager'
   | 'generic'
-  | null
+  | null;
 
-const activeDialog = ref<DialogKind>(null)
+const activeDialog = ref<DialogKind>(null);
 
 const dialogTitle = computed(() => {
   switch (activeDialog.value) {
     case 'clearData':
-      return 'Borrar datos de exploración'
+      return 'Borrar datos de exploración';
     case 'cookies':
-      return 'Administrar cookies'
+      return 'Administrar cookies';
     case 'downloads':
-      return 'Ubicación de descargas'
+      return 'Ubicación de descargas';
     case 'importWizard':
-      return 'Importar datos de navegador'
+      return 'Importar datos de navegador';
     case 'profilePrefs':
-      return 'Preferencias de perfil'
+      return 'Preferencias de perfil';
     case 'windowsShare':
-      return 'Compartir datos con Windows'
+      return 'Compartir datos con Windows';
     case 'profilesManager':
-      return 'Gestor de perfiles'
+      return 'Gestor de perfiles';
     case 'generic':
-      return 'Acción'
+      return 'Acción';
     default:
-      return ''
+      return '';
   }
-})
+});
 
-const dialogCanConfirm = computed(() => activeDialog.value && ['clearData', 'profilePrefs', 'windowsShare'].includes(activeDialog.value))
+const dialogCanConfirm = computed(
+  () =>
+    activeDialog.value &&
+    ['clearData', 'profilePrefs', 'windowsShare'].includes(activeDialog.value),
+);
 
 function openDialog(kind: DialogKind) {
-  activeDialog.value = kind
+  activeDialog.value = kind;
 }
 
 function closeDialog() {
-  activeDialog.value = null
+  activeDialog.value = null;
 }
 
 function confirmDialog() {
   /* Simulación acción */
-  closeDialog()
+  closeDialog();
 }
 
 /* -------------------------------------------------------------
@@ -445,7 +450,7 @@ const ActionButton = defineComponent({
       props,
       slots,
       onPress: () => emit('click'),
-    }
+    };
   },
   template: `
     <button
@@ -468,7 +473,7 @@ const ActionButton = defineComponent({
       </span>
     </button>
   `,
-})
+});
 
 /* ProfileOption */
 const ProfileOption = defineComponent({
@@ -483,7 +488,7 @@ const ProfileOption = defineComponent({
   },
   emits: ['click'],
   setup(props, { emit }) {
-    return { props, emit }
+    return { props, emit };
   },
   template: `
     <div
@@ -523,25 +528,25 @@ const ProfileOption = defineComponent({
       </div>
     </div>
   `,
-})
+});
 
 /* ClearDataDialog */
 const ClearDataDialog = defineComponent({
   name: 'ClearDataDialog',
   setup() {
-    const selected = ref<string[]>(['cache', 'history'])
+    const selected = ref<string[]>(['cache', 'history']);
     const options = [
       { id: 'cache', label: 'Archivos e imágenes en caché' },
       { id: 'history', label: 'Historial de exploración' },
       { id: 'cookies', label: 'Cookies y otros datos del sitio' },
       { id: 'passwords', label: 'Contraseñas guardadas' },
-    ]
+    ];
     function toggle(id: string) {
-      const idx = selected.value.indexOf(id)
-      if (idx >= 0) selected.value.splice(idx, 1)
-      else selected.value.push(id)
+      const idx = selected.value.indexOf(id);
+      if (idx >= 0) selected.value.splice(idx, 1);
+      else selected.value.push(id);
     }
-    return { selected, options, toggle }
+    return { selected, options, toggle };
   },
   template: `
     <div class="space-y-4">
@@ -561,23 +566,23 @@ const ClearDataDialog = defineComponent({
       </ul>
     </div>
   `,
-})
+});
 
 /* CookiesDialog */
 const CookiesDialog = defineComponent({
   name: 'CookiesDialog',
   setup() {
-    const thirdPartyBlocked = ref(true)
+    const thirdPartyBlocked = ref(true);
     function toggle() {
-      thirdPartyBlocked.value = !thirdPartyBlocked.value
+      thirdPartyBlocked.value = !thirdPartyBlocked.value;
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        toggle()
+        e.preventDefault();
+        toggle();
       }
     }
-    return { thirdPartyBlocked, toggle, onKey }
+    return { thirdPartyBlocked, toggle, onKey };
   },
   template: `
     <div class="space-y-4">
@@ -601,17 +606,17 @@ const CookiesDialog = defineComponent({
       </p>
     </div>
   `,
-})
+});
 
 /* DownloadsDialog */
 const DownloadsDialog = defineComponent({
   name: 'DownloadsDialog',
   setup() {
-    const folder = ref('C:/Users/Usuario/Downloads')
+    const folder = ref('C:/Users/Usuario/Downloads');
     function update(e: Event) {
-      folder.value = (e.target as HTMLInputElement).value
+      folder.value = (e.target as HTMLInputElement).value;
     }
-    return { folder, update }
+    return { folder, update };
   },
   template: `
     <div class="space-y-4">
@@ -626,28 +631,28 @@ const DownloadsDialog = defineComponent({
       </p>
     </div>
   `,
-})
+});
 
 /* ImportDialog */
 const ImportDialog = defineComponent({
   name: 'ImportDialog',
   setup() {
-    const sources = ['Chrome', 'Firefox', 'Archivo HTML', 'Archivo CSV']
-    const selectedSource = ref('Chrome')
-    const items = ['Favoritos', 'Contraseñas', 'Historial', 'Extensiones']
-    const selectedItems = ref<string[]>([...items])
+    const sources = ['Chrome', 'Firefox', 'Archivo HTML', 'Archivo CSV'];
+    const selectedSource = ref('Chrome');
+    const items = ['Favoritos', 'Contraseñas', 'Historial', 'Extensiones'];
+    const selectedItems = ref<string[]>([...items]);
 
     function toggleItem(i: string) {
-      const idx = selectedItems.value.indexOf(i)
-      if (idx >= 0) selectedItems.value.splice(idx, 1)
-      else selectedItems.value.push(i)
+      const idx = selectedItems.value.indexOf(i);
+      if (idx >= 0) selectedItems.value.splice(idx, 1);
+      else selectedItems.value.push(i);
     }
 
     function onSource(e: Event) {
-      selectedSource.value = (e.target as HTMLSelectElement).value
+      selectedSource.value = (e.target as HTMLSelectElement).value;
     }
 
-    return { sources, selectedSource, items, selectedItems, toggleItem, onSource }
+    return { sources, selectedSource, items, selectedItems, toggleItem, onSource };
   },
   template: `
     <div class="space-y-6">
@@ -683,21 +688,21 @@ const ImportDialog = defineComponent({
       </div>
     </div>
   `,
-})
+});
 
 /* ProfilePrefsDialog */
 const ProfilePrefsDialog = defineComponent({
   name: 'ProfilePrefsDialog',
   setup() {
-    const name = ref('Perfil 1')
-    const color = ref('#2563eb')
+    const name = ref('Perfil 1');
+    const color = ref('#2563eb');
     function onName(e: Event) {
-      name.value = (e.target as HTMLInputElement).value
+      name.value = (e.target as HTMLInputElement).value;
     }
     function onColor(e: Event) {
-      color.value = (e.target as HTMLInputElement).value
+      color.value = (e.target as HTMLInputElement).value;
     }
-    return { name, color, onName, onColor }
+    return { name, color, onName, onColor };
   },
   template: `
     <div class="space-y-5">
@@ -723,23 +728,23 @@ const ProfilePrefsDialog = defineComponent({
       </p>
     </div>
   `,
-})
+});
 
 /* WindowsShareDialog */
 const WindowsShareDialog = defineComponent({
   name: 'WindowsShareDialog',
   setup() {
-    const enabled = ref(false)
+    const enabled = ref(false);
     function toggle() {
-      enabled.value = !enabled.value
+      enabled.value = !enabled.value;
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        toggle()
+        e.preventDefault();
+        toggle();
       }
     }
-    return { enabled, toggle, onKey }
+    return { enabled, toggle, onKey };
   },
   template: `
     <div class="space-y-4">
@@ -760,7 +765,7 @@ const WindowsShareDialog = defineComponent({
       </p>
     </div>
   `,
-})
+});
 
 /* ProfilesManagerDialog */
 const ProfilesManagerDialog = defineComponent({
@@ -769,8 +774,8 @@ const ProfilesManagerDialog = defineComponent({
     const profiles = ref([
       { id: 'p1', name: 'Trabajo', color: '#2563eb' },
       { id: 'p2', name: 'Personal', color: '#16a34a' },
-    ])
-    return { profiles }
+    ]);
+    return { profiles };
   },
   template: `
     <div class="space-y-5">
@@ -796,7 +801,7 @@ const ProfilesManagerDialog = defineComponent({
       </button>
     </div>
   `,
-})
+});
 
 /* GenericDialog */
 const GenericDialog = defineComponent({
@@ -811,7 +816,7 @@ const GenericDialog = defineComponent({
       </p>
     </div>
   `,
-})
+});
 
 /* Mapeo dinámico para <component :is="..."> */
 const dialogComponent = computed(() => {
@@ -824,9 +829,9 @@ const dialogComponent = computed(() => {
     windowsShare: WindowsShareDialog,
     profilesManager: ProfilesManagerDialog,
     generic: GenericDialog,
-  }
-  return map[activeDialog.value || 'generic'] || GenericDialog
-})
+  };
+  return map[activeDialog.value || 'generic'] || GenericDialog;
+});
 </script>
 
 <style scoped>

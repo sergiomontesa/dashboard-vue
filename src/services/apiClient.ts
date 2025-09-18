@@ -476,7 +476,7 @@ export class ApiClient {
 export const api = new ApiClient({
   baseUrl: config.apiBase,
   timeoutMs: 15_000,
-  onRequest(req) {
+  onRequest(/* req */) {
     if (config.isDev) {
       // Puedes habilitar logging detallado si lo necesitas:
       // console.debug('[api:req]', req.init.method, req.url);

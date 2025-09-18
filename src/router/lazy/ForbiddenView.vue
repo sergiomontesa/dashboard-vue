@@ -132,79 +132,84 @@
  *  - Ofrecer reintento de refresco de perfil si procede.
  */
 
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/user'
-import { usePermissionsStore } from '@/stores/permissions'
-import { useAuthStore } from '@/stores/auth'
+import { computed, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useUserStore } from '@/stores/user';
+import { usePermissionsStore } from '@/stores/permissions';
+import { useAuthStore } from '@/stores/auth';
+import { config } from '@/config/env';
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
-const userStore = useUserStore()
-const perms = usePermissionsStore()
-const auth = useAuthStore()
+const userStore = useUserStore();
+const perms = usePermissionsStore();
+const auth = useAuthStore();
 
-const requiredScopes = computed<string[] | undefined>(() => route.meta.requiredScopes as string[] | undefined)
-const anyScope = computed<string[] | undefined>(() => route.meta.anyScope as string[] | undefined)
-const requiredRoles = computed<string[] | undefined>(() => route.meta.requiredRoles as string[] | undefined)
-const anyRole = computed<string[] | undefined>(() => route.meta.anyRole as string[] | undefined)
+const requiredScopes = computed<string[] | undefined>(
+  () => route.meta.requiredScopes as string[] | undefined,
+);
+const anyScope = computed<string[] | undefined>(() => route.meta.anyScope as string[] | undefined);
+const requiredRoles = computed<string[] | undefined>(
+  () => route.meta.requiredRoles as string[] | undefined,
+);
+const anyRole = computed<string[] | undefined>(() => route.meta.anyRole as string[] | undefined);
 
 const hasAnyMetaInfo = computed(
   () =>
     (requiredScopes.value && requiredScopes.value.length > 0) ||
     (anyScope.value && anyScope.value.length > 0) ||
     (requiredRoles.value && requiredRoles.value.length > 0) ||
-    (anyRole.value && anyRole.value.length > 0)
-)
+    (anyRole.value && anyRole.value.length > 0),
+);
 
-const retryMessage = ref('')
-const canRetryProfile = computed(() => auth.isAuthenticated && !userStore.hasProfile)
+const retryMessage = ref('');
+const canRetryProfile = computed(() => auth.isAuthenticated && !userStore.hasProfile);
 
 async function retryLoad() {
-  retryMessage.value = 'Reintentando carga de perfil...'
+  retryMessage.value = 'Reintentando carga de perfil...';
   try {
-    await userStore.refreshProfile(true)
+    await userStore.refreshProfile(true);
     if (userStore.hasProfile) {
-      retryMessage.value = 'Perfil cargado correctamente. Vuelve a intentar la acción anterior.'
+      retryMessage.value = 'Perfil cargado correctamente. Vuelve a intentar la acción anterior.';
     } else {
-      retryMessage.value = 'No fue posible obtener el perfil.'
+      retryMessage.value = 'No fue posible obtener el perfil.';
     }
   } catch (e: any) {
-    retryMessage.value = 'Error reintentando la carga (' + (e?.message || 'desconocido') + ')'
+    retryMessage.value = 'Error reintentando la carga (' + (e?.message || 'desconocido') + ')';
   } finally {
     setTimeout(() => {
-      retryMessage.value = ''
-    }, 4500)
+      retryMessage.value = '';
+    }, 4500);
   }
 }
 
 function goBack() {
   if (window.history.length > 1) {
-    window.history.back()
+    window.history.back();
   } else {
-    goHome()
+    goHome();
   }
 }
 
 function goHome() {
-  router.push({ name: 'settings-profiles' })
+  router.push({ name: 'settings-profiles' });
 }
 
 /**
  * Debug opcional (en modo dev) — muestra en consola el estado de permisos reales.
  */
-if (import.meta.env.DEV) {
+if (config.isDev) {
   // eslint-disable-next-line no-console
-  console.groupCollapsed('[ForbiddenView] Debug info')
+  console.groupCollapsed('[ForbiddenView] Debug info');
   // eslint-disable-next-line no-console
-  console.info('User profile loaded?', userStore.hasProfile)
+  console.info('User profile loaded?', userStore.hasProfile);
   // eslint-disable-next-line no-console
-  console.info('Roles usuario:', Array.from(perms.userRoles || []))
+  console.info('Roles usuario:', Array.from(perms.userRoles || []));
   // eslint-disable-next-line no-console
-  console.info('Scopes efectivos:', Array.from(perms.effectiveScopes || []))
+  console.info('Scopes efectivos:', Array.from(perms.effectiveScopes || []));
   // eslint-disable-next-line no-console
-  console.groupEnd()
+  console.groupEnd();
 }
 </script>
 

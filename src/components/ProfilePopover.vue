@@ -12,26 +12,32 @@
  * Se eliminó cualquier rastro de soporte dark mode.
  */
 
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
-import { ChevronDownIcon, Cog6ToothIcon, ArrowRightEndOnRectangleIcon, UserPlusIcon, UserGroupIcon } from '@heroicons/vue/24/outline'
+import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import {
+  ChevronDownIcon,
+  Cog6ToothIcon,
+  ArrowRightEndOnRectangleIcon,
+  UserPlusIcon,
+  UserGroupIcon,
+} from '@heroicons/vue/24/outline';
 
 interface ProfileAccount {
-  id: string
-  email: string
-  label?: string
-  avatarUrl?: string
-  initials?: string
-  active?: boolean
+  id: string;
+  email: string;
+  label?: string;
+  avatarUrl?: string;
+  initials?: string;
+  active?: boolean;
 }
 
 interface Props {
-  name?: string
-  email?: string
-  avatarUrl?: string
-  initials?: string
-  accounts?: ProfileAccount[]
-  mode?: 'detached' | 'inline'
-  defaultOpen?: boolean
+  name?: string;
+  email?: string;
+  avatarUrl?: string;
+  initials?: string;
+  accounts?: ProfileAccount[];
+  mode?: 'detached' | 'inline';
+  defaultOpen?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -41,109 +47,114 @@ const props = withDefaults(defineProps<Props>(), {
   accounts: () => [],
   mode: 'detached',
   defaultOpen: false,
-})
+});
 
 const emit = defineEmits<{
-  (e: 'sign-in'): void
-  (e: 'sign-out'): void
-  (e: 'open-change', v: boolean): void
-  (e: 'new-profile'): void
-  (e: 'manage-profiles'): void
-  (e: 'settings'): void
-  (e: 'select-account', account: ProfileAccount): void
-}>()
+  (e: 'sign-in'): void;
+  (e: 'sign-out'): void;
+  (e: 'open-change', v: boolean): void;
+  (e: 'new-profile'): void;
+  (e: 'manage-profiles'): void;
+  (e: 'settings'): void;
+  (e: 'select-account', account: ProfileAccount): void;
+}>();
 
-const open = ref(props.defaultOpen)
-const showAccounts = ref(false)
-const triggerRef = ref<HTMLElement | null>(null)
-const panelRef = ref<HTMLElement | null>(null)
-const dropdownRef = ref<HTMLElement | null>(null)
-const alignRight = ref(true)
-const panelStyles = ref<Record<string, string>>({})
+const open = ref(props.defaultOpen);
+const showAccounts = ref(false);
+const triggerRef = ref<HTMLElement | null>(null);
+const panelRef = ref<HTMLElement | null>(null);
+const dropdownRef = ref<HTMLElement | null>(null);
+const alignRight = ref(true);
+const panelStyles = ref<Record<string, string>>({});
 
 function toggle() {
-  setOpen(!open.value)
+  setOpen(!open.value);
 }
 
 function setOpen(v: boolean) {
-  if (open.value === v) return
-  open.value = v
-  emit('open-change', v)
+  if (open.value === v) return;
+  open.value = v;
+  emit('open-change', v);
 
   if (v && props.mode === 'detached') {
     nextTick(() => {
-      computePanelPosition()
-      trapFocus()
-    })
+      computePanelPosition();
+      trapFocus();
+    });
   } else {
-    releaseFocus()
+    releaseFocus();
   }
-  if (!v) showAccounts.value = false
+  if (!v) showAccounts.value = false;
 }
 
 function toggleAccounts() {
-  showAccounts.value = !showAccounts.value
+  showAccounts.value = !showAccounts.value;
 }
 
 function selectAccount(a: ProfileAccount) {
-  emit('select-account', a)
-  showAccounts.value = false
+  emit('select-account', a);
+  showAccounts.value = false;
 }
 
 watch(
   () => props.mode,
   () => {
-    if (open.value && props.mode === 'detached') nextTick(computePanelPosition)
-  }
-)
+    if (open.value && props.mode === 'detached') nextTick(computePanelPosition);
+  },
+);
 
 function computePanelPosition() {
-  if (!triggerRef.value || props.mode !== 'detached') return
-  const rect = triggerRef.value.getBoundingClientRect()
-  const width = panelRef.value?.offsetWidth || 360
-  const vw = window.innerWidth
-  const spaceRight = vw - rect.right
-  alignRight.value = spaceRight >= width - 24
-  const tentativeLeft = alignRight.value ? rect.right - width : rect.left
-  const clampedLeft = Math.max(8, Math.min(tentativeLeft, vw - width - 8))
+  if (!triggerRef.value || props.mode !== 'detached') return;
+  const rect = triggerRef.value.getBoundingClientRect();
+  const width = panelRef.value?.offsetWidth || 360;
+  const vw = window.innerWidth;
+  const spaceRight = vw - rect.right;
+  alignRight.value = spaceRight >= width - 24;
+  const tentativeLeft = alignRight.value ? rect.right - width : rect.left;
+  const clampedLeft = Math.max(8, Math.min(tentativeLeft, vw - width - 8));
   panelStyles.value = {
     position: 'fixed',
     top: `${rect.bottom + 8}px`,
     left: `${clampedLeft}px`,
     zIndex: '1000',
-  }
+  };
 }
 
 /**
  * Cerrar por click exterior
  */
-let outsideHandler: ((e: Event) => void) | null = null
+let outsideHandler: ((e: Event) => void) | null = null;
 function onOutside(e: Event) {
-  if (!open.value) return
-  const target = e.target as Node
-  if (panelRef.value && !panelRef.value.contains(target) && triggerRef.value && !triggerRef.value.contains(target)) {
-    setOpen(false)
+  if (!open.value) return;
+  const target = e.target as Node;
+  if (
+    panelRef.value &&
+    !panelRef.value.contains(target) &&
+    triggerRef.value &&
+    !triggerRef.value.contains(target)
+  ) {
+    setOpen(false);
   }
 }
 
 /**
  * Focus trap (solo detached)
  */
-let previousActive: HTMLElement | null = null
+let previousActive: HTMLElement | null = null;
 
 function trapFocus() {
-  if (props.mode !== 'detached' || !panelRef.value) return
-  previousActive = document.activeElement as HTMLElement
-  const focusables = getFocusable(panelRef.value)
-  ;(focusables[0] || panelRef.value).focus()
-  panelRef.value.addEventListener('keydown', onTrapKey)
+  if (props.mode !== 'detached' || !panelRef.value) return;
+  previousActive = document.activeElement as HTMLElement | null;
+  const focusables = getFocusable(panelRef.value);
+  (focusables[0] || panelRef.value)?.focus();
+  panelRef.value.addEventListener('keydown', onTrapKey);
 }
 
 function releaseFocus() {
-  if (panelRef.value) panelRef.value.removeEventListener('keydown', onTrapKey)
+  if (panelRef.value) panelRef.value.removeEventListener('keydown', onTrapKey);
   if (previousActive) {
-    previousActive.focus()
-    previousActive = null
+    previousActive.focus();
+    previousActive = null;
   }
 }
 
@@ -155,53 +166,56 @@ function getFocusable(root: HTMLElement): HTMLElement[] {
     'select:not(:disabled)',
     'textarea:not(:disabled)',
     '[tabindex]:not([tabindex="-1"])',
-  ].join(',')
+  ].join(',');
   return Array.from(root.querySelectorAll<HTMLElement>(selectors)).filter(
-    (el) => !el.hasAttribute('disabled') && !el.getAttribute('aria-hidden')
-  )
+    (el) => !el.hasAttribute('disabled') && !el.getAttribute('aria-hidden'),
+  );
 }
 
 function onTrapKey(e: KeyboardEvent) {
-  if (e.key !== 'Tab' || !panelRef.value) return
-  const focusables = getFocusable(panelRef.value)
-  if (!focusables.length) return
-  const idx = focusables.indexOf(document.activeElement as HTMLElement)
+  if (e.key !== 'Tab' || !panelRef.value) return;
+  const focusables = getFocusable(panelRef.value);
+  if (!focusables.length) return;
+  const activeElement = document.activeElement as HTMLElement | null;
+  if (!activeElement) return;
+  const idx = focusables.indexOf(activeElement);
+  if (idx === -1) return; // Element not in focusables array
   if (e.shiftKey && idx === 0) {
-    e.preventDefault()
-    focusables[focusables.length - 1].focus()
+    e.preventDefault();
+    focusables[focusables.length - 1]?.focus();
   } else if (!e.shiftKey && idx === focusables.length - 1) {
-    e.preventDefault()
-    focusables[0].focus()
+    e.preventDefault();
+    focusables[0]?.focus();
   }
 }
 
 function onEsc(e: KeyboardEvent) {
   if (e.key === 'Escape' && open.value) {
-    setOpen(false)
-    triggerRef.value?.focus()
+    setOpen(false);
+    triggerRef.value?.focus();
   }
 }
 
 onMounted(() => {
-  outsideHandler = onOutside
-  document.addEventListener('mousedown', outsideHandler)
-  document.addEventListener('touchstart', outsideHandler)
-  window.addEventListener('keydown', onEsc)
-  window.addEventListener('resize', computePanelPosition)
-  window.addEventListener('scroll', computePanelPosition, true)
-  if (open.value && props.mode === 'detached') nextTick(computePanelPosition)
-})
+  outsideHandler = onOutside;
+  document.addEventListener('mousedown', outsideHandler);
+  document.addEventListener('touchstart', outsideHandler);
+  window.addEventListener('keydown', onEsc);
+  window.addEventListener('resize', computePanelPosition);
+  window.addEventListener('scroll', computePanelPosition, true);
+  if (open.value && props.mode === 'detached') nextTick(computePanelPosition);
+});
 
 onBeforeUnmount(() => {
   if (outsideHandler) {
-    document.removeEventListener('mousedown', outsideHandler)
-    document.removeEventListener('touchstart', outsideHandler)
+    document.removeEventListener('mousedown', outsideHandler);
+    document.removeEventListener('touchstart', outsideHandler);
   }
-  window.removeEventListener('keydown', onEsc)
-  window.removeEventListener('resize', computePanelPosition)
-  window.removeEventListener('scroll', computePanelPosition, true)
-  releaseFocus()
-})
+  window.removeEventListener('keydown', onEsc);
+  window.removeEventListener('resize', computePanelPosition);
+  window.removeEventListener('scroll', computePanelPosition, true);
+  releaseFocus();
+});
 </script>
 
 <template>

@@ -314,12 +314,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed } from 'vue';
 
 interface Language {
-  code: string
-  label: string
-  nativeName?: string
+  code: string;
+  label: string;
+  nativeName?: string;
 }
 
 const allLanguages: Language[] = [
@@ -337,86 +337,93 @@ const allLanguages: Language[] = [
   { code: 'ru', label: 'Ruso', nativeName: 'Русский' },
   { code: 'ar', label: 'Árabe', nativeName: 'العربية' },
   { code: 'hi', label: 'Hindi', nativeName: 'हिन्दी' },
-]
+];
 
 const preferredLanguages = ref<Language[]>([
   { code: 'es', label: 'Español', nativeName: 'Español' },
   { code: 'en', label: 'Inglés', nativeName: 'English' },
-])
+]);
 
-const search = ref('')
-const searchDialog = ref('')
-const openAdd = ref(false)
+const search = ref('');
+const searchDialog = ref('');
+const openAdd = ref(false);
 
-const focusedIndex = ref<number | null>(null)
-const saving = ref(false)
-const savedAt = ref<Date | null>(null)
+const focusedIndex = ref<number | null>(null);
+const saving = ref(false);
+const savedAt = ref<Date | null>(null);
 
 const filteredAvailable = computed(() => {
-  const q = search.value.trim().toLowerCase()
+  const q = search.value.trim().toLowerCase();
   if (!q) {
-    return allLanguages.filter((l) => !preferredLanguages.value.some((p) => p.code === l.code))
+    return allLanguages.filter((l) => !preferredLanguages.value.some((p) => p.code === l.code));
   }
   return allLanguages.filter(
     (l) =>
       !preferredLanguages.value.some((p) => p.code === l.code) &&
-      (l.label.toLowerCase().includes(q) || l.nativeName?.toLowerCase().includes(q) || l.code.startsWith(q))
-  )
-})
+      (l.label.toLowerCase().includes(q) ||
+        l.nativeName?.toLowerCase().includes(q) ||
+        l.code.startsWith(q)),
+  );
+});
 
 const dialogFiltered = computed(() => {
-  const q = searchDialog.value.trim().toLowerCase()
-  if (!q) return allLanguages
+  const q = searchDialog.value.trim().toLowerCase();
+  if (!q) return allLanguages;
   return allLanguages.filter(
-    (l) => l.label.toLowerCase().includes(q) || l.nativeName?.toLowerCase().includes(q) || l.code.toLowerCase().includes(q)
-  )
-})
+    (l) =>
+      l.label.toLowerCase().includes(q) ||
+      l.nativeName?.toLowerCase().includes(q) ||
+      l.code.toLowerCase().includes(q),
+  );
+});
 
 function isAlreadyPreferred(code: string) {
-  return preferredLanguages.value.some((l) => l.code === code)
+  return preferredLanguages.value.some((l) => l.code === code);
 }
 
 function addLanguage(lang: Language) {
-  if (isAlreadyPreferred(lang.code)) return
-  preferredLanguages.value.push(lang)
+  if (isAlreadyPreferred(lang.code)) return;
+  preferredLanguages.value.push(lang);
 }
 
 function removeLanguage(code: string) {
-  preferredLanguages.value = preferredLanguages.value.filter((l) => l.code !== code)
+  preferredLanguages.value = preferredLanguages.value.filter((l) => l.code !== code);
 }
 
 function moveItem(index: number, delta: number) {
-  const target = index + delta
-  if (target < 0 || target >= preferredLanguages.value.length) return
-  const arr = [...preferredLanguages.value]
-  const [item] = arr.splice(index, 1)
-  arr.splice(target, 0, item)
-  preferredLanguages.value = arr
-  focusedIndex.value = target
+  const target = index + delta;
+  if (target < 0 || target >= preferredLanguages.value.length) return;
+  const arr = [...preferredLanguages.value];
+  const [item] = arr.splice(index, 1);
+  if (item) {
+    arr.splice(target, 0, item);
+    preferredLanguages.value = arr;
+    focusedIndex.value = target;
+  }
 }
 
 function restoreDefaults() {
   preferredLanguages.value = [
     { code: 'es', label: 'Español', nativeName: 'Español' },
     { code: 'en', label: 'Inglés', nativeName: 'English' },
-  ]
+  ];
 }
 
 async function save() {
-  saving.value = true
+  saving.value = true;
   // Simulamos persistencia
-  await new Promise((r) => setTimeout(r, 800))
-  saving.value = false
-  savedAt.value = new Date()
+  await new Promise((r) => setTimeout(r, 800));
+  saving.value = false;
+  savedAt.value = new Date();
 }
 
 const savedAtRelative = computed(() => {
-  if (!savedAt.value) return ''
-  const diff = Date.now() - savedAt.value.getTime()
-  if (diff < 60_000) return 'hace unos segundos'
-  if (diff < 3_600_000) return `hace ${Math.floor(diff / 60_000)} min`
-  return savedAt.value.toLocaleTimeString()
-})
+  if (!savedAt.value) return '';
+  const diff = Date.now() - savedAt.value.getTime();
+  if (diff < 60_000) return 'hace unos segundos';
+  if (diff < 3_600_000) return `hace ${Math.floor(diff / 60_000)} min`;
+  return savedAt.value.toLocaleTimeString();
+});
 
 /**
  * Accesibilidad / Reorden con teclado:
@@ -425,9 +432,9 @@ const savedAtRelative = computed(() => {
  */
 function onHandleKey(e: KeyboardEvent, index: number) {
   if (e.key === 'ArrowUp') {
-    moveItem(index, -1)
+    moveItem(index, -1);
   } else if (e.key === 'ArrowDown') {
-    moveItem(index, +1)
+    moveItem(index, +1);
   }
 }
 </script>

@@ -1,4 +1,4 @@
-import { createApp, reactive, watch } from 'vue'
+import { createApp } from 'vue'
 
 import { createPinia } from 'pinia'
 import App from './App.vue'
@@ -9,7 +9,6 @@ import { registerRoleCatalog } from '@/permissions/roleCatalog'
 import { installPermissionsDirectives } from '@/permissions/directives'
 import { usePermissionsStore } from '@/stores/permissions'
 // (Opcional) Si se desea asegurar la inicialización temprana de auth store
-import { useAuthStore } from '@/stores/auth'
 
 /**
 
@@ -35,8 +34,7 @@ app.use(pinia)
 
 app.use(router)
 
-// Inicializar auth store temprano (tokens + interceptores ya configurados en su init interno)
-const auth = useAuthStore()
+
 
 // Registrar catálogo de roles base antes de montar (idempotente)
 const perms = usePermissionsStore()
