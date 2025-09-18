@@ -1,0 +1,57 @@
+# EditorConfig para dashboard-vue
+# Ayuda a mantener un estilo consistente entre distintos editores / IDE.
+# Guía: https://editorconfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = off
+
+# Archivos JSON / YAML / Config mantienen indentación de 2 (coincide con Prettier)
+[*.{json,jsonc,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# Markdown: no recortar espacios al final (permite tablas / alineación manual)
+[*.md]
+trim_trailing_whitespace = false
+insert_final_newline = true
+
+# Scripts shell / batch
+[*.{sh,bash}]
+end_of_line = lf
+indent_style = space
+indent_size = 2
+
+# Makefiles (tab obligatorio)
+[Makefile]
+indent_style = tab
+
+# Git hooks u otros ejecutables sin extensión
+[.husky/*]
+end_of_line = lf
+
+# Windows-specific scripts
+[*.{cmd,bat}]
+end_of_line = crlf
+
+# Estilos CSS / PostCSS / Tailwind
+[*.{css,pcss}]
+indent_style = space
+indent_size = 2
+
+# Vue Single File Components
+[*.vue]
+indent_style = space
+indent_size = 2
+
+# TypeScript / JavaScript
+[*.{ts,tsx,js,mjs,cjs}]
+indent_style = space
+indent_size = 2
